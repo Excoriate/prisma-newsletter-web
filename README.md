@@ -175,7 +175,7 @@ This project is licensed under the [MIT License](LICENSE).
 > - Cound't implement the newsletter subscription system, due to time constraint.
 > - Rate-limit is a must, specially when fronting the API(s) - I couldn't finish it on time.
 > - NextJS is not my first choice, but I'm familiar with it, and it's a good fit for this project. Mostly motivated by the fact that I was running out of time!
-
+>
 > ### Future Improvements & Timeline
 >
 > **Q: What improvements would you add with more time?**
