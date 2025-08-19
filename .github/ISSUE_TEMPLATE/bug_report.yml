@@ -1,0 +1,121 @@
+---
+name: "🐛 Bug Report for Prisma Newsletter Web"
+description: "Report a bug or issue with the Prisma Newsletter Web application."
+title: "[BUG] Prisma Newsletter Web: Brief description"
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug with our application! Please fill out the sections below to help us understand and fix the issue.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 🐛 Bug Description
+      description: Provide a clear and concise description of what the bug is.
+      placeholder: "A clear description of what the bug is..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: ✅ Expected Behavior
+      description: What did you expect to happen?
+      placeholder: "I expected..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: ❌ Actual Behavior
+      description: What actually happened instead?
+      placeholder: "Instead, what happened was..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 🔄 Steps to Reproduce
+      description: How can we reproduce this issue?
+      placeholder: |
+        1. Go to '...'
+        2. Click on '....'
+        3. Scroll down to '....'
+        4. See error
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: 📦 Application Component
+      description: Which part of the application is affected?
+      options:
+        - "API"
+        - "Authentication"
+        - "Backend"
+        - "Database"
+        - "Deployment"
+        - "Documentation"
+        - "Email Service"
+        - "Frontend"
+        - "Other (please specify)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ai_tools
+    attributes:
+      label: 🤖 AI Tools Used
+      description: Which AI development tools were you using when encountering this issue?
+      multiple: true
+      options:
+        - "Claude Code"
+        - "Cursor IDE"
+        - "GitHub Copilot"
+        - "Other AI Assistant"
+        - "None/Not Applicable"
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 🖥️ Environment Information
+      description: Please provide relevant environment details
+      placeholder: |
+        - Operating System: (e.g., macOS 14.5, Ubuntu 22.04, Windows 11)
+        - Browser: (e.g., Chrome 127, Firefox 128, Safari 17.5)
+        - Node.js Version: (if applicable, run `node --version`)
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 📋 Error Logs or Output
+      description: If applicable, add any error messages, logs, or console output
+      placeholder: "Paste any relevant error messages or logs here..."
+      render: shell
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: 📝 Additional Context
+      description: Add any other context about the problem here
+      placeholder: "Any additional information that might be helpful..."
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: ✅ Pre-submission Checklist
+      description: Please confirm you have completed these steps
+      options:
+        - label: I have searched existing issues to ensure this is not a duplicate
+          required: true
+        - label: I have included all necessary information above
+          required: true
+        - label: I am willing to help test the fix once it's available
+          required: false

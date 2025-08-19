@@ -1,0 +1,131 @@
+###
+# RESTful API Post Retrieval - REST Client Tests
+# VS Code REST Client Extension Tests
+# 
+# Prerequisites:
+# 1. Start API Gateway: just dev-api-gateway
+# 2. Ensure database is running: just db-setup
+#
+# Variables
+@baseUrl = http://localhost:8787
+@apiVersion = api
+@validPostId = b629fe8d-f84b-490a-b729-2a416e69e438
+@invalidPostId = 00000000-0000-4000-8000-000000000000
+@malformedPostId = invalid-uuid
+
+###########################################################################
+# US-016: POST LISTING API
+###########################################################################
+
+### Basic post listing (default limit)
+GET {{baseUrl}}/{{apiVersion}}/posts
+
+### Post listing with limit parameter
+GET {{baseUrl}}/{{apiVersion}}/posts?limit=2
+
+### Post listing with maximum limit
+GET {{baseUrl}}/{{apiVersion}}/posts?limit=100
+
+### Post listing with status filter (explicit published)
+GET {{baseUrl}}/{{apiVersion}}/posts?status=published
+
+###########################################################################
+# US-017: INDIVIDUAL POST API
+###########################################################################
+
+### Get individual post by valid ID
+GET {{baseUrl}}/{{apiVersion}}/posts/{{validPostId}}
+
+### Get individual post with If-None-Match header (should return 304)
+# First, get the post to retrieve ETag, then use it for conditional request
+GET {{baseUrl}}/{{apiVersion}}/posts/{{validPostId}}
+If-None-Match: "{{validPostId}}-1737364800000"
+
+###########################################################################
+# US-018: FILTERING AND PAGINATION
+###########################################################################
+
+### Date range filtering - wide range (should find posts)
+GET {{baseUrl}}/{{apiVersion}}/posts?from=2025-01-01T00:00:00Z&to=2025-01-10T23:59:59Z
+
+### Date range filtering - narrow range  
+GET {{baseUrl}}/{{apiVersion}}/posts?from=2025-01-06T00:00:00Z&to=2025-01-08T23:59:59Z
+
+### Pagination with limit=1 to get cursor
+GET {{baseUrl}}/{{apiVersion}}/posts?limit=1
+
+### Combined filtering and pagination
+GET {{baseUrl}}/{{apiVersion}}/posts?limit=3&from=2025-01-01T00:00:00Z&to=2025-12-31T23:59:59Z
+
+### Using cursor for next page (replace with actual cursor from previous response)
+# GET {{baseUrl}}/{{apiVersion}}/posts?cursor=CURSOR_VALUE_HERE&limit=2
+
+###########################################################################
+# US-019: ERROR HANDLING AND CORS
+###########################################################################
+
+### Test 404 - Valid UUID format but post doesn't exist
+GET {{baseUrl}}/{{apiVersion}}/posts/{{invalidPostId}}
+
+### Test CORS with Origin header
+GET {{baseUrl}}/{{apiVersion}}/posts
+Origin: http://localhost:3000
+
+### Test OPTIONS preflight request
+OPTIONS {{baseUrl}}/{{apiVersion}}/posts
+Origin: http://localhost:3000
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: Content-Type
+
+###########################################################################
+# US-020: VALIDATION MIDDLEWARE
+###########################################################################
+
+### Test invalid limit - too low
+GET {{baseUrl}}/{{apiVersion}}/posts?limit=0
+
+### Test invalid limit - too high
+GET {{baseUrl}}/{{apiVersion}}/posts?limit=200
+
+### Test invalid limit - negative
+GET {{baseUrl}}/{{apiVersion}}/posts?limit=-5
+
+### Test invalid date format
+GET {{baseUrl}}/{{apiVersion}}/posts?from=invalid-date
+
+### Test invalid UUID format
+GET {{baseUrl}}/{{apiVersion}}/posts/{{malformedPostId}}
+
+### Test invalid status value
+GET {{baseUrl}}/{{apiVersion}}/posts?status=draft
+
+### Test malformed 'to' date
+GET {{baseUrl}}/{{apiVersion}}/posts?to=2025-13-45T25:99:99Z
+
+###########################################################################
+# COMPREHENSIVE TEST SCENARIOS
+###########################################################################
+
+### Test cache headers inspection
+GET {{baseUrl}}/{{apiVersion}}/posts
+Cache-Control: no-cache
+
+### Test ETag functionality - individual post
+GET {{baseUrl}}/{{apiVersion}}/posts/{{validPostId}}
+Accept: application/json
+
+### Test content negotiation
+GET {{baseUrl}}/{{apiVersion}}/posts
+Accept: application/json
+Accept-Encoding: gzip, deflate, br
+
+### Performance test - minimal response
+GET {{baseUrl}}/{{apiVersion}}/posts?limit=1
+
+### Edge case - empty date range (future dates)
+GET {{baseUrl}}/{{apiVersion}}/posts?from=2030-01-01T00:00:00Z&to=2030-01-02T00:00:00Z
+
+### Edge case - reverse date range (should still work)
+GET {{baseUrl}}/{{apiVersion}}/posts?from=2025-01-10T00:00:00Z&to=2025-01-01T00:00:00Z
+
+###

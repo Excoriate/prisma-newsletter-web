@@ -1,0 +1,132 @@
+###
+# US-018: FILTERING AND PAGINATION - Detailed Tests
+# Focus: Date range filtering and cursor-based pagination
+#
+# Prerequisites:
+# 1. Start API Gateway: just dev-api-gateway  
+# 2. Ensure database with seed data: just db-setup
+
+@baseUrl = http://localhost:8787/api
+
+###########################################################################
+# DATE RANGE FILTERING
+###########################################################################
+
+### 1. Wide date range - should find multiple posts
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-01-31T23:59:59Z
+
+### 2. Narrow date range - recent posts only
+GET {{baseUrl}}/posts?from=2025-01-15T00:00:00Z&to=2025-01-20T23:59:59Z
+
+### 3. Very narrow date range - single day
+GET {{baseUrl}}/posts?from=2025-01-05T00:00:00Z&to=2025-01-05T23:59:59Z
+
+### 4. From date only - all posts after specific date
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z
+
+### 5. To date only - all posts before specific date  
+GET {{baseUrl}}/posts?to=2025-01-31T23:59:59Z
+
+### 6. Future date range - should return empty results
+GET {{baseUrl}}/posts?from=2030-01-01T00:00:00Z&to=2030-12-31T23:59:59Z
+
+### 7. Past date range - before any posts exist
+GET {{baseUrl}}/posts?from=2020-01-01T00:00:00Z&to=2020-12-31T23:59:59Z
+
+###########################################################################
+# DATE RANGE WITH PAGINATION
+###########################################################################
+
+### 8. Date range with small limit
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-12-31T23:59:59Z&limit=2
+
+### 9. Date range with limit=1 to get cursor
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-12-31T23:59:59Z&limit=1
+
+### 10. Combined filtering and pagination - moderate limit
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-06-30T23:59:59Z&limit=5
+
+###########################################################################
+# CURSOR-BASED PAGINATION
+###########################################################################
+
+### 11. First page - small limit to ensure cursor generation
+GET {{baseUrl}}/posts?limit=1
+
+### 12. Second request with cursor (replace CURSOR with actual value from response above)
+# GET {{baseUrl}}/posts?cursor=CURSOR_VALUE_HERE&limit=2
+
+### 13. Pagination with filtering
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&limit=3
+
+### 14. Large page size for performance testing
+GET {{baseUrl}}/posts?limit=20
+
+###########################################################################
+# DATE FORMAT VARIATIONS
+###########################################################################
+
+### 15. ISO 8601 with milliseconds
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00.000Z&to=2025-01-31T23:59:59.999Z
+
+### 16. ISO 8601 without timezone (should work)
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00&to=2025-01-31T23:59:59
+
+### 17. Date only format (YYYY-MM-DD)
+GET {{baseUrl}}/posts?from=2025-01-01&to=2025-01-31
+
+### 18. Date with positive timezone offset
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00%2B05:00&to=2025-01-31T23:59:59%2B05:00
+
+###########################################################################
+# EDGE CASES AND BOUNDARY CONDITIONS
+###########################################################################
+
+### 19. Same from and to date
+GET {{baseUrl}}/posts?from=2025-01-15T00:00:00Z&to=2025-01-15T23:59:59Z
+
+### 20. Reverse date range (from > to) - should handle gracefully
+GET {{baseUrl}}/posts?from=2025-01-31T00:00:00Z&to=2025-01-01T00:00:00Z
+
+### 21. Very precise time range (1 hour window)
+GET {{baseUrl}}/posts?from=2025-01-05T12:00:00Z&to=2025-01-05T13:00:00Z
+
+### 22. Boundary dates - year boundaries
+GET {{baseUrl}}/posts?from=2024-12-31T23:59:59Z&to=2025-01-01T00:00:01Z
+
+###########################################################################
+# PERFORMANCE AND STRESS TESTS
+###########################################################################
+
+### 23. Large date range with no limit (default limit should apply)
+GET {{baseUrl}}/posts?from=2020-01-01T00:00:00Z&to=2030-12-31T23:59:59Z
+
+### 24. Multiple filtering parameters with limit
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-12-31T23:59:59Z&status=published&limit=10
+
+### 25. Filtering with cache headers
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-01-31T23:59:59Z&limit=5
+Cache-Control: no-cache
+
+###########################################################################
+# COMBINED SCENARIOS
+###########################################################################
+
+### 26. All parameters together
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-12-31T23:59:59Z&status=published&limit=5
+
+### 27. Filtering with CORS
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-01-31T23:59:59Z&limit=3
+Origin: http://localhost:3000
+
+### 28. Filtering with tracing
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-01-31T23:59:59Z&limit=5
+X-Request-ID: filtering-test-{{$guid}}
+
+### 29. Performance test - rapid consecutive filtered requests
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-01-31T23:59:59Z&limit=5
+
+### 30. Same filtered request again (test caching)
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-01-31T23:59:59Z&limit=5
+
+###

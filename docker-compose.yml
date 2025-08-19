@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: newsletter_postgres
+    environment:
+      POSTGRES_DB: newsletter_dev
+      POSTGRES_USER: newsletter
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U newsletter -d newsletter_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  postgres_data:

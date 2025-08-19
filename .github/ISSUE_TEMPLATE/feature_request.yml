@@ -1,0 +1,135 @@
+---
+name: "🚀 Feature Request for Prisma Newsletter Web"
+description: "Suggest a new feature or enhancement for the Prisma Newsletter Web application."
+title: "[FEATURE] Prisma Newsletter Web: Brief description"
+labels: [enhancement, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting a feature for our application! Please fill out the sections below to help us understand your proposal.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 📝 Feature Summary
+      description: Provide a clear and concise summary of the feature you'd like to see added.
+      placeholder: "A brief summary of the new feature..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 🎯 Problem Statement
+      description: What problem does this feature solve? What need does it address?
+      placeholder: "This feature would solve the problem of..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 💡 Proposed Solution
+      description: Describe the solution you'd like to see implemented.
+      placeholder: "I would like to see..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 🔄 Alternatives Considered
+      description: Describe any alternative solutions or features you've considered.
+      placeholder: "Alternative approaches I've considered include..."
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: 📦 Application Component
+      description: Which part of the application should this feature enhance?
+      options:
+        - "API"
+        - "Authentication"
+        - "Backend"
+        - "Database"
+        - "Deployment"
+        - "Documentation"
+        - "Email Service"
+        - "Frontend"
+        - "New Component"
+        - "Other (please specify)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 🎯 Priority Level
+      description: How important is this feature to you?
+      options:
+        - "High - Critical for my workflow"
+        - "Medium - Would be very helpful"
+        - "Low - Nice to have"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: effort
+    attributes:
+      label: 🔧 Estimated Implementation Effort
+      description: What do you think the implementation complexity might be?
+      options:
+        - "Small - Minor configuration or documentation change"
+        - "Medium - New component or moderate automation"
+        - "Large - Significant new functionality or complex integration"
+        - "Unknown - Not sure about complexity"
+
+  - type: textarea
+    id: use_cases
+    attributes:
+      label: 🎨 Use Cases
+      description: Describe specific use cases or scenarios where this feature would be valuable.
+      placeholder: |
+        Use Case 1: As a user, I want to... so that...
+        Use Case 2: As an administrator, this would help with...
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: 📋 Examples or References
+      description: Provide examples, mockups, or references that illustrate your idea.
+      placeholder: "Examples of similar features or implementations..."
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: 📝 Additional Context
+      description: Add any other context, screenshots, or information about the feature request.
+      placeholder: "Any additional information that might be helpful..."
+
+  - type: checkboxes
+    id: implementation
+    attributes:
+      label: 🛠️ Implementation Willingness
+      description: How can you contribute to this feature?
+      options:
+        - label: I would be willing to help implement this feature
+          required: false
+        - label: I can provide testing and feedback during development
+          required: false
+        - label: I can contribute documentation for this feature
+          required: false
+        - label: I can help with design or planning discussions
+          required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: ✅ Pre-submission Checklist
+      description: Please confirm you have completed these steps
+      options:
+        - label: I have searched existing issues to ensure this is not a duplicate
+          required: true
+        - label: I have provided clear use cases and benefits
+          required: true

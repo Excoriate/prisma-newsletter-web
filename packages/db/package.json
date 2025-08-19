@@ -1,0 +1,46 @@
+{
+  "name": "@/db",
+  "version": "1.0.0",
+  "description": "Database schemas, migrations, and client configuration using Drizzle ORM",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "biome check src",
+    "lint:check": "biome ci src",
+    "format": "biome format --write src",
+    "format:check": "biome format src",
+    "check": "biome check --write src",
+    "check:ci": "biome ci src",
+    "type-check": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "tsx scripts/seed-posts.ts"
+  },
+  "dependencies": {
+    "@/types": "workspace:*",
+    "@neondatabase/serverless": "^1.0.1",
+    "drizzle-orm": "^0.44.4",
+    "postgres": "^3.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "drizzle-kit": "^0.31.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  }
+}

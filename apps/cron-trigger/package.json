@@ -1,0 +1,38 @@
+{
+  "name": "cron-trigger",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker for scheduled newsletter publishing",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8788",
+    "build": "tsc && wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "start": "wrangler dev --local --port 8788",
+    "lint": "biome check src",
+    "lint:check": "biome ci src",
+    "format": "biome format --write src",
+    "format:check": "biome format src",
+    "check": "biome check --write src",
+    "check:ci": "biome ci src",
+    "type-check": "tsc --noEmit",
+    "clean": "rm -rf dist build"
+  },
+  "dependencies": {
+    "@/core": "workspace:*",
+    "@/db": "workspace:*",
+    "@/email": "workspace:*",
+    "@/types": "workspace:*",
+    "hono": "^4.9.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250816.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0",
+    "wrangler": "^4.30.0"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  }
+}

@@ -1,0 +1,107 @@
+# Docker Ignore - Repository Template
+# Tailored for this repository's specific content and structure
+
+# Git & Version Control
+.git/
+.gitignore
+.gitattributes
+
+# Template-specific Development Files
+.cursor/
+.claude/
+docs/ai/
+docs/specs/
+docs/user/
+repomix-output.xml
+repomix.config.json
+
+# OS & Editor Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*~
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & Configuration (exclude from Docker image)
+.env*
+*.pem
+*.key
+*.p8
+*.p12
+.secrets/
+.shellcheckrc
+.editorconfig
+.pre-commit-config.yaml
+
+# Scripts & Automation (template-specific)
+scripts/hooks/
+scripts/setup-template.sh
+justfile
+
+# Documentation & Template Files
+README.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
+LICENSE
+*.md
+
+# Node.js & JavaScript/TypeScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.npm
+.pnpm-debug.log*
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# Build artifacts (exclude source builds from image)
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Testing
+.nyc_output/
+*.lcov
+
+# Logs & Runtime
+logs/
+*.log
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+*.bak
+*.backup
+*.orig
+
+# Docker-specific
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# CI/CD
+.github/
+
+# Development databases
+*.db
+*.sqlite
+*.sqlite3

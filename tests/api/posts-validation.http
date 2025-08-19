@@ -1,0 +1,180 @@
+###
+# US-020: VALIDATION MIDDLEWARE - Detailed Tests
+# Focus: Input validation with detailed error responses
+#
+# Prerequisites:
+# 1. Start API Gateway: just dev-api-gateway
+# 2. Ensure database with seed data: just db-setup
+
+@baseUrl = http://localhost:8787/api
+
+###########################################################################
+# LIMIT PARAMETER VALIDATION
+###########################################################################
+
+### 1. Invalid limit - zero (should return 400)
+GET {{baseUrl}}/posts?limit=0
+
+### 2. Invalid limit - negative number (should return 400)
+GET {{baseUrl}}/posts?limit=-1
+
+### 3. Invalid limit - too high (should return 400)
+GET {{baseUrl}}/posts?limit=101
+
+### 4. Invalid limit - way too high (should return 400)
+GET {{baseUrl}}/posts?limit=1000
+
+### 5. Invalid limit - non-numeric string (should return 400)
+GET {{baseUrl}}/posts?limit=abc
+
+### 6. Invalid limit - float number (should return 400)
+GET {{baseUrl}}/posts?limit=5.5
+
+### 7. Invalid limit - empty string (should return 400)
+GET {{baseUrl}}/posts?limit=
+
+### 8. Valid limit - boundary case (1)
+GET {{baseUrl}}/posts?limit=1
+
+### 9. Valid limit - boundary case (100)
+GET {{baseUrl}}/posts?limit=100
+
+###########################################################################
+# DATE PARAMETER VALIDATION
+###########################################################################
+
+### 10. Invalid 'from' date - malformed string (should return 400)
+GET {{baseUrl}}/posts?from=invalid-date
+
+### 11. Invalid 'to' date - malformed string (should return 400)  
+GET {{baseUrl}}/posts?to=not-a-date
+
+### 12. Invalid date - wrong format (should return 400)
+GET {{baseUrl}}/posts?from=01/01/2025
+
+### 13. Invalid date - missing components (should return 400)
+GET {{baseUrl}}/posts?from=2025-01
+
+### 14. Invalid date - impossible date (should return 400)
+GET {{baseUrl}}/posts?from=2025-13-45T25:99:99Z
+
+### 15. Invalid date - February 30th (should return 400)
+GET {{baseUrl}}/posts?from=2025-02-30T00:00:00Z
+
+### 16. Invalid date - empty string (should return 400)
+GET {{baseUrl}}/posts?from=
+
+### 17. Both invalid dates (should return 400 with multiple issues)
+GET {{baseUrl}}/posts?from=invalid&to=also-invalid
+
+### 18. Valid dates - should work
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z&to=2025-01-31T23:59:59Z
+
+###########################################################################
+# UUID PARAMETER VALIDATION (Individual Post)
+###########################################################################
+
+### 19. Invalid UUID - malformed format (should return 400)
+GET {{baseUrl}}/posts/invalid-uuid
+
+### 20. Invalid UUID - too short (should return 400)
+GET {{baseUrl}}/posts/123
+
+### 21. Invalid UUID - too long (should return 400) 
+GET {{baseUrl}}/posts/b629fe8d-f84b-490a-b729-2a416e69e438-extra
+
+### 22. Invalid UUID - wrong format (should return 400)
+GET {{baseUrl}}/posts/not-a-uuid-at-all
+
+### 23. Invalid UUID - missing hyphens (should return 400)
+GET {{baseUrl}}/posts/b629fe8df84b490ab7292a416e69e438
+
+### 24. Invalid UUID - wrong character (should return 400)
+GET {{baseUrl}}/posts/g629fe8d-f84b-490a-b729-2a416e69e438
+
+### 25. Valid UUID format but post doesn't exist (should return 404)
+GET {{baseUrl}}/posts/00000000-0000-4000-8000-000000000000
+
+### 26. Valid UUID - should work
+GET {{baseUrl}}/posts/b629fe8d-f84b-490a-b729-2a416e69e438
+
+###########################################################################
+# STATUS PARAMETER VALIDATION
+###########################################################################
+
+### 27. Invalid status - unsupported value (should return 400)
+GET {{baseUrl}}/posts?status=draft
+
+### 28. Invalid status - empty string (should return 400)
+GET {{baseUrl}}/posts?status=
+
+### 29. Invalid status - random string (should return 400)
+GET {{baseUrl}}/posts?status=invalid
+
+### 30. Valid status - published (should work)
+GET {{baseUrl}}/posts?status=published
+
+###########################################################################
+# CURSOR PARAMETER VALIDATION
+###########################################################################
+
+### 31. Invalid cursor - malformed (should handle gracefully)
+GET {{baseUrl}}/posts?cursor=invalid-cursor
+
+### 32. Invalid cursor - empty string (should handle gracefully)
+GET {{baseUrl}}/posts?cursor=
+
+### 33. Invalid cursor - SQL injection attempt (should be safe)
+GET {{baseUrl}}/posts?cursor='; DROP TABLE posts; --
+
+###########################################################################
+# MULTIPLE VALIDATION ERRORS
+###########################################################################
+
+### 34. Multiple invalid parameters (should return multiple issues)
+GET {{baseUrl}}/posts?limit=0&from=invalid-date&status=draft
+
+### 35. All invalid parameters (should return comprehensive error)
+GET {{baseUrl}}/posts?limit=-5&from=bad-date&to=also-bad&status=invalid
+
+### 36. Mix of valid and invalid parameters
+GET {{baseUrl}}/posts?limit=5&from=invalid-date&status=published
+
+###########################################################################
+# EDGE CASES AND BOUNDARY CONDITIONS
+###########################################################################
+
+### 37. Extremely long query string (should handle gracefully)
+GET {{baseUrl}}/posts?limit=50&from=2025-01-01T00:00:00Z&to=2025-01-31T23:59:59Z&status=published&cursor=some-very-long-cursor-value-that-might-cause-issues
+
+### 38. Special characters in parameters (should validate properly)
+GET {{baseUrl}}/posts?limit=%3Cscript%3E&from=<script>
+
+### 39. Unicode characters in parameters
+GET {{baseUrl}}/posts?from=2025-01-01T00:00:00Z🚀
+
+### 40. Query parameter pollution (multiple values)
+GET {{baseUrl}}/posts?limit=5&limit=10&limit=20
+
+###########################################################################
+# RESPONSE FORMAT VALIDATION
+###########################################################################
+
+### 41. Check error response structure - should have error and issues
+GET {{baseUrl}}/posts?limit=0
+
+### 42. Check error response with multiple issues
+GET {{baseUrl}}/posts?limit=-1&from=invalid
+
+### 43. Check error response format consistency
+GET {{baseUrl}}/posts?status=invalid
+
+### 44. Validation with different Accept headers
+GET {{baseUrl}}/posts?limit=0
+Accept: application/json
+
+### 45. Validation error with CORS headers
+GET {{baseUrl}}/posts?limit=0  
+Origin: http://localhost:3000
+
+###

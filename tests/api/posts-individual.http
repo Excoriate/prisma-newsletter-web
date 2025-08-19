@@ -1,0 +1,129 @@
+###
+# US-017: INDIVIDUAL POST API - Detailed Tests  
+# Focus: Retrieve individual published posts with ETag support
+#
+# Prerequisites:
+# 1. Start API Gateway: just dev-api-gateway
+# 2. Ensure database with seed data: just db-setup
+
+@baseUrl = http://localhost:8787/api
+@validPostId = b629fe8d-f84b-490a-b729-2a416e69e438
+@nonexistentPostId = 00000000-0000-4000-8000-000000000000
+
+###########################################################################
+# SUCCESSFUL INDIVIDUAL POST RETRIEVAL
+###########################################################################
+
+### 1. Get individual post - basic request
+GET {{baseUrl}}/posts/{{validPostId}}
+
+### 2. Get individual post with explicit JSON accept header
+GET {{baseUrl}}/posts/{{validPostId}}
+Accept: application/json
+
+### 3. Get individual post with User-Agent
+GET {{baseUrl}}/posts/{{validPostId}}
+User-Agent: REST-Client-Test/1.0
+
+###########################################################################
+# ETAG AND CACHE FUNCTIONALITY
+###########################################################################
+
+### 4. Get post to retrieve ETag header
+GET {{baseUrl}}/posts/{{validPostId}}
+
+### 5. Conditional request with If-None-Match (should return 304)
+# Note: Replace the ETag value with actual ETag from previous response
+GET {{baseUrl}}/posts/{{validPostId}}
+If-None-Match: "{{validPostId}}-1737364800000"
+
+### 6. Conditional request with incorrect ETag (should return 200)
+GET {{baseUrl}}/posts/{{validPostId}}
+If-None-Match: "incorrect-etag-value"
+
+### 7. Multiple conditional requests with same ETag
+GET {{baseUrl}}/posts/{{validPostId}}
+If-None-Match: "{{validPostId}}-1737364800000"
+
+###########################################################################
+# CACHE HEADER VALIDATION
+###########################################################################
+
+### 8. Check cache-control headers
+GET {{baseUrl}}/posts/{{validPostId}}
+Cache-Control: no-cache
+
+### 9. Test cache revalidation
+GET {{baseUrl}}/posts/{{validPostId}}
+Cache-Control: max-age=0
+
+### 10. Test with cache bypass
+GET {{baseUrl}}/posts/{{validPostId}}
+Pragma: no-cache
+
+###########################################################################
+# RESPONSE STRUCTURE VALIDATION
+###########################################################################
+
+### 11. Verify complete post data structure
+GET {{baseUrl}}/posts/{{validPostId}}
+
+### 12. Test with compression
+GET {{baseUrl}}/posts/{{validPostId}}
+Accept-Encoding: gzip, deflate, br
+
+### 13. Test with specific accept headers
+GET {{baseUrl}}/posts/{{validPostId}}
+Accept: application/json, text/plain, */*
+
+###########################################################################
+# CORS AND SECURITY HEADERS
+###########################################################################
+
+### 14. Test CORS with Origin header
+GET {{baseUrl}}/posts/{{validPostId}}
+Origin: http://localhost:3000
+
+### 15. Test CORS with different origin
+GET {{baseUrl}}/posts/{{validPostId}}
+Origin: https://example.com
+
+### 16. Test with security headers
+GET {{baseUrl}}/posts/{{validPostId}}
+X-Requested-With: XMLHttpRequest
+
+###########################################################################
+# ERROR CASES
+###########################################################################
+
+### 17. Test 404 - Valid UUID but post doesn't exist
+GET {{baseUrl}}/posts/{{nonexistentPostId}}
+
+### 18. Test with malformed UUID (should be caught by validation)
+GET {{baseUrl}}/posts/invalid-uuid-format
+
+### 19. Test with empty UUID
+GET {{baseUrl}}/posts/
+
+### 20. Test with very long ID
+GET {{baseUrl}}/posts/this-is-a-very-long-invalid-id-that-should-fail-validation-because-it-is-not-a-valid-uuid-format
+
+###########################################################################
+# PERFORMANCE AND EDGE CASES
+###########################################################################
+
+### 21. Multiple rapid requests for same post (test caching)
+GET {{baseUrl}}/posts/{{validPostId}}
+
+### 22. Same request again immediately
+GET {{baseUrl}}/posts/{{validPostId}}
+
+### 23. Request with tracing header
+GET {{baseUrl}}/posts/{{validPostId}}
+X-Request-ID: individual-post-{{$guid}}
+
+### 24. Request with timestamp for debugging
+GET {{baseUrl}}/posts/{{validPostId}}
+X-Request-Timestamp: {{$timestamp}}
+
+###

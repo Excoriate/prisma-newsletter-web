@@ -1,0 +1,223 @@
+###
+# US-019: ERROR HANDLING AND CORS - Detailed Tests
+# Focus: Comprehensive error scenarios and CORS functionality
+#
+# Prerequisites:
+# 1. Start API Gateway: just dev-api-gateway
+# 2. Ensure database with seed data: just db-setup
+
+@baseUrl = http://localhost:8787/api
+@validPostId = b629fe8d-f84b-490a-b729-2a416e69e438
+@nonexistentPostId = 00000000-0000-4000-8000-000000000000
+
+###########################################################################
+# 404 NOT FOUND ERRORS  
+###########################################################################
+
+### 1. Valid UUID format but post doesn't exist
+GET {{baseUrl}}/posts/{{nonexistentPostId}}
+
+### 2. Another valid UUID that doesn't exist
+GET {{baseUrl}}/posts/11111111-1111-4111-8111-111111111111
+
+### 3. Different valid UUID format
+GET {{baseUrl}}/posts/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+
+### 4. Test 404 error response structure
+GET {{baseUrl}}/posts/{{nonexistentPostId}}
+Accept: application/json
+
+###########################################################################
+# CORS FUNCTIONALITY - SIMPLE REQUESTS
+###########################################################################
+
+### 5. CORS with localhost origin
+GET {{baseUrl}}/posts
+Origin: http://localhost:3000
+
+### 6. CORS with different localhost port
+GET {{baseUrl}}/posts  
+Origin: http://localhost:8080
+
+### 7. CORS with external origin  
+GET {{baseUrl}}/posts
+Origin: https://example.com
+
+### 8. CORS with individual post endpoint
+GET {{baseUrl}}/posts/{{validPostId}}
+Origin: http://localhost:3000
+
+### 9. CORS with filtered request
+GET {{baseUrl}}/posts?limit=5
+Origin: http://localhost:3000
+
+###########################################################################
+# CORS FUNCTIONALITY - PREFLIGHT REQUESTS
+###########################################################################
+
+### 10. OPTIONS preflight - basic
+OPTIONS {{baseUrl}}/posts
+Origin: http://localhost:3000
+Access-Control-Request-Method: GET
+
+### 11. OPTIONS preflight with headers
+OPTIONS {{baseUrl}}/posts
+Origin: http://localhost:3000
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: Content-Type
+
+### 12. OPTIONS preflight for individual post
+OPTIONS {{baseUrl}}/posts/{{validPostId}}
+Origin: http://localhost:3000
+Access-Control-Request-Method: GET
+
+### 13. OPTIONS preflight with multiple headers
+OPTIONS {{baseUrl}}/posts
+Origin: http://localhost:3000
+Access-Control-Request-Method: GET  
+Access-Control-Request-Headers: Content-Type, Authorization
+
+### 14. OPTIONS preflight with custom headers
+OPTIONS {{baseUrl}}/posts
+Origin: http://localhost:3000
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: X-Requested-With, Content-Type
+
+###########################################################################
+# CORS WITH ERROR RESPONSES
+###########################################################################
+
+### 15. CORS with 404 error
+GET {{baseUrl}}/posts/{{nonexistentPostId}}
+Origin: http://localhost:3000
+
+### 16. CORS with validation error
+GET {{baseUrl}}/posts?limit=0
+Origin: http://localhost:3000
+
+### 17. CORS with malformed UUID error
+GET {{baseUrl}}/posts/invalid-uuid
+Origin: http://localhost:3000
+
+###########################################################################
+# DIFFERENT HTTP METHODS (ERROR CASES)
+###########################################################################
+
+### 18. POST to listing endpoint (method not allowed)
+POST {{baseUrl}}/posts
+Content-Type: application/json
+Origin: http://localhost:3000
+
+{}
+
+### 19. PUT to individual post (method not allowed)
+PUT {{baseUrl}}/posts/{{validPostId}}
+Content-Type: application/json
+Origin: http://localhost:3000
+
+{"title": "Updated Title"}
+
+### 20. DELETE to post (method not allowed)
+DELETE {{baseUrl}}/posts/{{validPostId}}
+Origin: http://localhost:3000
+
+### 21. PATCH to post (method not allowed)
+PATCH {{baseUrl}}/posts/{{validPostId}}
+Content-Type: application/json
+Origin: http://localhost:3000
+
+{"title": "Patched Title"}
+
+###########################################################################
+# MALFORMED REQUESTS
+###########################################################################
+
+### 22. Request to non-existent endpoint
+GET {{baseUrl}}/posts/{{validPostId}}/comments
+
+### 23. Request with malformed path
+GET {{baseUrl}}/posts//{{validPostId}}
+
+### 24. Request with extra path segments
+GET {{baseUrl}}/posts/{{validPostId}}/extra/segments
+
+### 25. Request to root posts endpoint with trailing slash
+GET {{baseUrl}}/posts/
+
+###########################################################################
+# CONTENT TYPE AND ACCEPT HEADER ERRORS
+###########################################################################
+
+### 26. Request with unsupported Accept header
+GET {{baseUrl}}/posts
+Accept: application/xml
+
+### 27. Request with invalid Content-Type (for future POST requests)
+POST {{baseUrl}}/posts
+Content-Type: text/plain
+Origin: http://localhost:3000
+
+This is plain text, not JSON
+
+### 28. Request with no Accept header
+GET {{baseUrl}}/posts/{{validPostId}}
+
+###########################################################################
+# RATE LIMITING AND SECURITY (If Implemented)
+###########################################################################
+
+### 29. Rapid consecutive requests (test rate limiting)
+GET {{baseUrl}}/posts
+X-Test-Request: rapid-1
+
+### 30. Another rapid request
+GET {{baseUrl}}/posts  
+X-Test-Request: rapid-2
+
+### 31. Third rapid request
+GET {{baseUrl}}/posts
+X-Test-Request: rapid-3
+
+###########################################################################
+# EDGE CASE ERROR SCENARIOS
+###########################################################################
+
+### 32. Request with very large query string
+GET {{baseUrl}}/posts?limit=5&very_long_parameter=this_is_a_very_long_parameter_value_that_might_cause_issues_in_some_systems_and_we_want_to_test_how_our_api_handles_it_gracefully_without_breaking_or_causing_security_issues
+
+### 33. Request with SQL injection attempt in query
+GET {{baseUrl}}/posts?limit=5'; DROP TABLE posts; --
+
+### 34. Request with XSS attempt in query  
+GET {{baseUrl}}/posts?limit=5&test=<script>alert('xss')</script>
+
+### 35. Request with null byte injection
+GET {{baseUrl}}/posts?limit=5%00&malicious=true
+
+###########################################################################
+# RESPONSE HEADER VALIDATION
+###########################################################################
+
+### 36. Check error response headers
+GET {{baseUrl}}/posts/{{nonexistentPostId}}
+
+### 37. Check CORS headers in error responses
+GET {{baseUrl}}/posts?limit=0
+Origin: http://localhost:3000
+
+### 38. Check security headers in responses
+GET {{baseUrl}}/posts/{{validPostId}}
+
+###########################################################################
+# CONCURRENT ERROR SCENARIOS
+###########################################################################
+
+### 39. Multiple different error types
+GET {{baseUrl}}/posts/invalid-uuid-format
+
+### 40. Error with tracing headers
+GET {{baseUrl}}/posts/{{nonexistentPostId}}
+X-Request-ID: error-test-{{$guid}}
+X-Request-Timestamp: {{$timestamp}}
+
+###

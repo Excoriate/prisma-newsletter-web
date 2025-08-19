@@ -1,0 +1,91 @@
+###
+# US-016: POST LISTING API - Detailed Tests
+# Focus: List published posts with pagination and basic functionality
+#
+# Prerequisites:
+# 1. Start API Gateway: just dev-api-gateway
+# 2. Ensure database with seed data: just db-setup
+
+@baseUrl = http://localhost:8787/api
+
+###########################################################################
+# BASIC LISTING FUNCTIONALITY
+###########################################################################
+
+### 1. Basic listing - default parameters
+GET {{baseUrl}}/posts
+
+### 2. Basic listing with minimal limit
+GET {{baseUrl}}/posts?limit=1
+
+### 3. Basic listing with moderate limit
+GET {{baseUrl}}/posts?limit=5
+
+### 4. Basic listing with maximum allowed limit
+GET {{baseUrl}}/posts?limit=100
+
+### 5. Explicit status filter (published)
+GET {{baseUrl}}/posts?status=published
+
+###########################################################################
+# RESPONSE STRUCTURE VALIDATION
+###########################################################################
+
+### 6. Check response structure - should have data and nextCursor
+GET {{baseUrl}}/posts?limit=2
+
+### 7. Check for cache headers
+GET {{baseUrl}}/posts
+Cache-Control: no-cache
+
+### 8. Check CORS headers
+GET {{baseUrl}}/posts
+Origin: http://localhost:3000
+
+###########################################################################
+# PAGINATION SCENARIOS
+###########################################################################
+
+### 9. First page with small limit to ensure cursor generation
+GET {{baseUrl}}/posts?limit=1
+
+### 10. Test empty result handling (if no posts match criteria)
+GET {{baseUrl}}/posts?limit=1000
+
+### 11. Test pagination consistency
+GET {{baseUrl}}/posts?limit=3
+
+###########################################################################
+# PERFORMANCE AND EDGE CASES
+###########################################################################
+
+### 12. Large limit to test performance
+GET {{baseUrl}}/posts?limit=50
+
+### 13. Multiple identical requests (should be cacheable)
+GET {{baseUrl}}/posts?limit=5
+
+### 14. Same request again (test cache behavior)  
+GET {{baseUrl}}/posts?limit=5
+
+### 15. Request with User-Agent
+GET {{baseUrl}}/posts?limit=3
+User-Agent: REST-Client-Test/1.0
+
+###########################################################################
+# HEADER VALIDATION
+###########################################################################
+
+### 16. Check Content-Type in response
+GET {{baseUrl}}/posts
+Accept: application/json
+
+### 17. Test compression acceptance
+GET {{baseUrl}}/posts
+Accept-Encoding: gzip, deflate
+
+### 18. Test with custom request ID for tracing
+GET {{baseUrl}}/posts?limit=5
+X-Request-ID: test-posts-list-{{$guid}}
+
+###
